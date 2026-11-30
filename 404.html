@@ -1,0 +1,31 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Cargando…</title><script>
+(function () {
+  var BASE = "/demo-red-inmobiliaria", ROUTES = ["/desarrolladora/cargar/[id]","/desarrolladora/desarrollos/[id]","/desarrolladora/desarrollos/[id]/permisos","/desarrolladora/pre-reservas/[id]","/inmobiliaria/desarrollos/[id]/disponibilidad","/inmobiliaria/desarrollos/[id]","/inmobiliaria/interesados/[id]","/inmobiliaria/referidos/[id]","/mab/solicitudes/[id]","/v/[token]"];
+  var path = location.pathname;
+  if (path.indexOf(BASE) === 0) path = path.slice(BASE.length);
+  var parts = path.split("/").filter(Boolean);
+  var page = BASE + "/404-next.html", params = null;
+  for (var i = 0; i < ROUTES.length && !params; i++) {
+    var t = ROUTES[i].split("/").filter(Boolean), p = {};
+    if (t.length !== parts.length) continue;
+    for (var j = 0; j < t.length; j++) {
+      var m = /^\[(.+)\]$/.exec(t[j]);
+      if (m) p[m[1]] = decodeURIComponent(parts[j]);
+      else if (t[j] !== parts[j]) { p = null; break; }
+    }
+    if (p) {
+      params = p;
+      page = BASE + "/" + t.map(function (s) { return /^\[/.test(s) ? "_" : s; }).join("/") + "/";
+    }
+  }
+  fetch(page).then(function (r) { return r.text(); }).then(function (html) {
+    if (params) {
+      var json = JSON.stringify(params).replace(/</g, "\\u003c");
+      html = html.replace("<head>", "<head><script>window.__ROUTE_PARAMS__=" + json + "<\/script>");
+    }
+    document.open();
+    document.write(html);
+    document.close();
+  });
+})();
+</script></head><body></body></html>
